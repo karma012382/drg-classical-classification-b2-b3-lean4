@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Please cite this work when using the manuscript, the Lean 4 proof or the verification program."
+title: "Classification of distance-regular graphs with classical parameters (d, 2, 1, β), β ≤ 2^d − 1, and nonexistence for (d, 3, 2, 3^d − 2)"
+type: software
+version: "1.0.0"
+date-released: "2026-12-28"
+repository-code: "https://github.com/karma012382/drg-classical-classification-b2-b3-lean4"
+license: MIT
+authors:
+  - given-names: Kangsu
+    family-names: Kim
+    affiliation: "KΛRMA Research"
+    orcid: "https://orcid.org/0009-0003-3133-8151"
+    email: KARMA082@proton.me
+keywords:
+  - distance-regular graphs
+  - classical parameters
+  - bilinear forms graphs
+  - Lean 4
+  - Mathlib
+abstract: "Theorem 1.1(a): no distance-regular graph has classical parameters (d, 2, 1, β) with d ≥ 3 and β ≤ 2^d − 2. This is proved from the intersection array and is fully formalized in Lean 4 with Mathlib (three standard axioms). Theorem 1.1(b): every distance-regular graph with classical parameters (d, 2, 1, 2^d − 1) with d ≥ 3 is isomorphic to the bilinear forms graph Bil₂(d×d). This is Theorem 1.3 of Gavrilyuk and Koolen (2019) and is cited. Theorem 1.2: no distance-regular graph has classical parameters (d, 3, 2, 3^d − 2) for any d ≥ 3. This is proved by hand, cites Theorem 1.1 of Fawcett (2016), and is not part of the Lean formalization. A Python program recomputes the computer-assisted steps of the written proofs in exact arithmetic. For 2^d ≤ β < 2^(d+4) − 1 the classification of the graphs with classical parameters (d, 2, 1, β) is open. AI-Assistance Disclosure: Large language models (Claude Opus, Gemini, and GPT/Codex) were used in proof search, exact-integer verification, Lean 4 formalization, and drafting. I directed the research, set the verification standards, reviewed all results, and take full responsibility for the content."

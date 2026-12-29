@@ -1,0 +1,1023 @@
+\documentclass[11pt]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=-1\fi
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{alltt}
+\usepackage{url}
+\urlstyle{same}
+\usepackage[unicode,hidelinks,bookmarks=false]{hyperref}
+\hypersetup{pdftitle={Classification of distance-regular graphs with classical parameters (d, 2, 1, β), β ≤ 2\textasciicircum d − 1, and nonexistence for (d, 3, 2, 3\textasciicircum d − 2)},
+ pdfauthor={Kangsu Kim}}
+\let\url\nolinkurl
+\emergencystretch=3em
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\Bil}{\mathrm{Bil}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\br}[1]{[#1]}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ZZ}{\mathbb{Z}}
+
+\title{Classification of distance-regular graphs with classical parameters $(d,2,1,\beta)$, $\beta\le 2^d-1$,
+and nonexistence for $(d,3,2,3^d-2)$}
+\author{Kangsu Kim\\ K\(\Lambda\)RMA Research\\ ORCID 0009-0003-3133-8151\\ \texttt{KARMA082@proton.me}}
+\date{2026-12-28}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that every distance-regular graph with classical parameters $(d,2,1,\beta)$ with $d\ge 3$ and
+$\beta\le 2^d-1$ is isomorphic to the bilinear forms graph $\Bil_2(d\times d)$. The main part is the
+nonexistence for all $\beta\le 2^d-2$. It is proved here from the intersection array alone, for every $d\ge 3$,
+and it is fully formalized in Lean~4 with Mathlib, starting from the definition of a distance-regular graph. The
+uniqueness at $\beta=2^d-1$ is the theorem of Gavrilyuk and Koolen. We also prove, by hand and outside the scope
+of the formalization, that no distance-regular graph has classical parameters $(d,3,2,3^d-2)$ for any $d\ge 3$.
+The proofs rest on closed forms, valid for classical parameters $(d,b,b-1,\beta)$ with any integer $b\ge 2$, for
+the Gram matrices of the relation between the neighbours of a vertex and each of its distance layers. For $b=2$
+these matrices are combined with the inequality $(z-j)(z-j-1)\ge 0$ for integers $z,j$ and with a choice of the
+distance layer that depends on $\beta$. In the proof by hand the remaining polynomial inequality is certified by
+$5{,}208$ positive rational Bernstein coefficients, which an accompanying program recomputes in exact arithmetic;
+the formal proof uses one explicit quadratic expression for each remaining $\beta$ instead. For $2^d\le\beta<2^{d+4}-1$ the
+classification of the graphs with classical parameters $(d,2,1,\beta)$ remains open.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+A distance-regular graph of diameter $d$ has \emph{classical parameters} $(d,b,\alpha,\beta)$ if its
+intersection numbers are
+\[
+ b_i=(\br d-\br i)(\beta-\alpha\br i)\quad(0\le i\le d),\qquad c_i=\br i\,(1+\alpha\br{i-1})\quad(1\le i\le d),
+\]
+with $c_0=0$ and $\br i=1+b+\dots+b^{i-1}$ (Brouwer, Cohen and Neumaier~\cite[\S 6.1]{BCN}). For a prime power $b$ and $e\ge d$ the bilinear forms graph
+$\Bil_b(d\times e)$, whose vertices are the $d\times e$ matrices over the field with $b$ elements and whose
+edges are the pairs with a difference of rank one, has classical parameters $(d,b,b-1,b^e-1)$. Gavrilyuk and
+Vidali~\cite{GV} report evidence suggesting that the graphs $\Bil_2(d\times e)$ might be the only
+distance-regular graphs with classical parameters $(d,2,1,\beta)$, $d\ge 3$. As they
+recall, this is known for $\beta\ge 2^{d+4}-1$ by Metsch~\cite{M} and for $\beta=2^d-1$ by Gavrilyuk and
+Koolen~\cite{GK}. Lv and Koolen~\cite{LK} prove a bound of the same order for general $\alpha$. We prove nonexistence for all
+$\beta\le 2^d-2$, which completes the range $\beta\le 2^d-1$.
+
+\begin{theorem}\label{thm:main2}
+Let $d\ge 3$.
+\begin{enumerate}
+\item[(a)] No distance-regular graph has classical parameters $(d,2,1,\beta)$ with $\beta\le 2^d-2$.
+\item[(b)] \textup{(Gavrilyuk and Koolen~\cite[Theorem~1.3]{GK})} Every distance-regular graph with classical parameters
+$(d,2,1,2^d-1)$ is isomorphic to the bilinear forms graph $\Bil_2(d\times d)$.
+\end{enumerate}
+Consequently every distance-regular graph with classical parameters $(d,2,1,\beta)$ with $d\ge 3$ and $\beta\le 2^d-1$ is
+isomorphic to $\Bil_2(d\times d)$.
+\end{theorem}
+
+\begin{theorem}\label{thm:main3}
+No distance-regular graph has classical parameters $(d,3,2,3^d-2)$ for any $d\ge 3$.
+\end{theorem}
+
+The proof of part (a) starts from the intersection array and uses no classification theorem, no local spectrum from
+the literature and no assumption of $1$-thinness (the condition that the irreducible modules of endpoint $1$ of the
+Terwilliger algebras of the graph are thin). Part (b) is cited and not reproved. The three statements have
+different kinds of support.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Theorem~\ref{thm:main2}(a) has two proofs. The proof in Sections~\ref{sec:prelim}--\ref{sec:two} is written out here; its
+ expansions, $5{,}208$ polynomial coefficients and $35$ small cases are recomputed in exact arithmetic by the program of
+ Section~\ref{sec:program}. A second proof is \emph{fully formalized in Lean~4} with Mathlib, from the definition of a
+ distance-regular graph to the final statement. Section~\ref{sec:lean} describes it.
+\item Theorem~\ref{thm:main2}(b) is a theorem from the literature. It is neither reproved nor formalized here.
+\item Theorem~\ref{thm:main3} is proved by hand in Section~\ref{sec:three} and cites a theorem of Fawcett~\cite[Theorem~1.1]{F}. The program
+ confirms the identities in this proof. It is not part of the Lean formalization.
+\end{itemize}
+Table~\ref{tab:range} lists the subranges together with earlier results.
+
+\begin{table}[ht]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}llp{0.15\textwidth}p{0.16\textwidth}p{0.35\textwidth}@{}}
+\hline
+$\beta$ & $d$ & graphs & proof here & earlier results\\
+\hline
+$\beta<2^{d-1}$ & $d\ge3$ & none & Lemma~\ref{lem:lower} &
+  Juri\v{s}i\'c--Vidali~\cite[Proposition~1(iii)]{JV}\\
+$\beta=2^{d-1}$ & $d\ge3$ & none & Lemma~\ref{lem:half} & Juri\v{s}i\'c--Vidali~\cite[Theorem~8]{JV}\\
+$2^{d-1}<\beta\le2^d-2$ & $d\ge4$ & none & Sections~\ref{sec:squares}--\ref{sec:small} &
+  \cite{GV}: $\beta=2^d-3$ and $\beta=2^d-4$; $\beta=(2^{d+1}-5)/3$ for even $d$; $\beta=2^d-2$ for $d\ge9$;
+  further single values for $d\le8$\\
+$\beta=5$ & $d=3$ & none & Section~\ref{sec:small} & \cite{JV12}, \cite[Theorem~5.1]{GK},
+  \cite[Cor.~3.13]{GV}\\
+$\beta=6$ & $d=3$ & none & Section~\ref{sec:small} & nonexistence argument in~\cite{BM}; see the text below\\
+$\beta=2^d-1$ & $d\ge3$ & $\Bil_2(d\times d)$ only & cited & Gavrilyuk--Koolen~\cite[Theorem~1.3]{GK}\\
+\hline
+\end{tabular}
+\caption{Classical parameters $(d,2,1,\beta)$ with $\beta\le 2^d-1$. The formal proof of Section~\ref{sec:lean} covers the first five rows.}
+\label{tab:range}
+\end{table}
+
+For $\beta=2^d-2$ Gavrilyuk and Vidali prove nonexistence for $d\ge 9$ and report an AI-generated nonexistence
+proof for $d\ge 3$ that is based on $1$-thinness, whose analysis they defer to future work. For
+$2^{d-1}+1\le\beta\le 2^d-5$ they show that the local graphs would be cospectral with five distinct
+eigenvalues~\cite[Corollary~3.16]{GV}. The proof below treats all of $2^{d-1}<\beta\le 2^d-2$ in the same way.
+
+Belousov and Makhnev~\cite{BM} published a nonexistence argument for $\{42,30,12;1,6,28\}$, the case $d=3$, $\beta=6$. The expansion of $S_{113}$ in their proof of Lemma~6 (p.~1510) omits the term $Q_{31}^2Q_{33}[333]=-392[333]$. With this term, relation (1) of the lemma becomes $28[122]+28[212]-21[221]=14[333]+532$. The values $[333]=2$ and $[122]=[212]=[221]=16$ satisfy all three corrected relations with nonnegative triple intersection numbers, so the divisibility contradiction no longer follows. The proofs given here are independent of that calculation.
+
+\medskip
+\noindent\textbf{What is not covered.} For $2^d\le\beta<2^{d+4}-1$ the classification of the distance-regular
+graphs with classical parameters $(d,2,1,\beta)$ is open. This interval contains the parameters of
+$\Bil_2(d\times e)$ for $e=d+1,d+2,d+3$, and neither the proof by hand nor the formal proof reaches it.
+
+\medskip
+\noindent\textbf{Outline.} Fix a vertex $o$ with set of neighbours $X$, and let $\Gamma_i(o)$ be the set of
+vertices at distance $i$ from $o$. For $z\in X$ and $y\in\Gamma_i(o)$ the distance of $z$ and $y$ is $i-1$,
+$i$ or $i+1$. Section~\ref{sec:layers} determines, for every $i$, the Gram matrices of the $0/1$ matrices
+that record the first and the last case. On the space orthogonal to the all-ones vector they are explicit
+polynomials in the adjacency matrix of the local graph on~$X$ (Proposition~\ref{prop:closed}). The layer
+$i=2$ confines the local eigenvalues (Section~\ref{sec:local}). For $b=2$ we then apply an integrality
+inequality to the numbers of neighbours that a vertex $z\in X$ has inside these relations, and we choose the
+layer $i$ according to the size of $\beta$ (Section~\ref{sec:two}). For $b=3$ and $\beta=3^d-2$ the local
+spectrum is almost determined; one of the two cases contradicts integrality and in the other one every local
+graph is a triangular graph, so that a theorem of Fawcett~\cite{F} applies (Section~\ref{sec:three}).
+Section~\ref{sec:program} describes the program that accompanies the paper, and Section~\ref{sec:lean} the formal proof.
+
+\section{Preliminaries}\label{sec:prelim}
+
+All graphs are finite, undirected and simple. Let $\Gamma$ be a distance-regular graph of diameter $d\ge 3$
+with valency $k=b_0$, intersection numbers $b_i,c_i$ and $a_i=k-b_i-c_i$, and distance matrices
+$A_0=I$, $A_1=A$, \dots, $A_d$. For a vertex $o$ let $\Gamma_i(o)$ be the set of vertices at distance $i$
+from $o$ and $n_i=|\Gamma_i(o)|$. We use the following standard facts~\cite[\S 4.1]{BCN}:
+\begin{equation}\label{eq:rec}
+ AA_i=b_{i-1}A_{i-1}+a_iA_i+c_{i+1}A_{i+1},\qquad n_ib_i=n_{i+1}c_{i+1};
+\end{equation}
+every $A_i$ is a polynomial in $A$; the number $p^h_{ij}$ of vertices at distance $i$ from $z$ and at
+distance $j$ from $z'$ depends only on $i,j$ and on the distance $h$ of $z$ and $z'$. We write $J$ for an
+all-ones matrix of any size, $\one$ for an all-ones vector and $\circ$ for the entrywise product.
+
+Throughout, $\alpha=b-1$ with an integer $b\ge 2$, and $q=b^d$. Then $(b-1)\br i=b^i-1$ and
+\begin{equation}\label{eq:par}
+ b_i=(\br d-\br i)(\beta+1-b^i),\qquad c_i=\br i\,b^{i-1},\qquad k=\br d\beta,\qquad
+ a_i=\br i\,(q+\beta-b^i-b^{i-1}).
+\end{equation}
+We abbreviate $a=a_1=q+\beta-b-1$, the valency of the local graphs.
+
+\begin{lemma}\label{lem:lower}
+If $\Gamma$ has classical parameters $(d,b,b-1,\beta)$ with $b\ge 2$, then $\beta$ is an integer and
+$\beta\ge b^{d-1}$.
+\end{lemma}
+\begin{proof}
+The number $\beta=a_1-q+b+1$ is an integer, and $0\le a_d=\br d(\beta-b^{d-1})$.
+\end{proof}
+
+\section{The layers around a vertex}\label{sec:layers}
+
+In this section $\Gamma$ has classical parameters $(d,b,b-1,\beta)$ with $b\ge 2$ and $d\ge 3$. We fix a vertex
+$o$ and put $X=\Gamma_1(o)$. Let $L$ be the adjacency matrix of the local graph, the subgraph induced on $X$.
+It is a symmetric $k\times k$ matrix with $L\one=a\one$, and $P=I-\frac1kJ$ is the orthogonal projection onto
+$\one^\perp\subset\RR^X$; it commutes with $L$.
+
+For $1\le i\le d$ let $C_i$ and $B_i$ be the $0/1$ matrices with rows indexed by $X$ and columns indexed by
+$\Gamma_i(o)$ whose entry at $(z,y)$ is $1$ if the distance of $z$ and $y$ is $i-1$, respectively $i+1$. All
+remaining pairs have distance $i$. The columns of $C_i$ and $B_i$ have sums $c_i$ and $b_i$; the rows have
+sums $n_ic_i/k$ and $n_ib_i/k$. Define the $k\times k$ matrices
+\[
+ U_i=\frac k{n_i}PC_iC_i^{T}P,\qquad M_i=\frac k{n_i}PB_iC_i^{T}P,\qquad G_i=\frac k{n_i}PB_iB_i^{T}P .
+\]
+For $i=1$ we have $C_1=I$ and $B_1=J-I-L$, hence $U_1=P$, $M_1=-(L+I)P$ and $G_1=(L+I)^2P$.
+
+\subsection{Mixed products and cumulative distance matrices}
+
+\begin{lemma}\label{lem:mixed}
+For $1\le i\le d$ we have $M_i=-\dfrac{b_ic_i}{b_1}(L+I)P$.
+\end{lemma}
+\begin{proof}
+For $i=d$ both sides are $0$, since $B_d=0$ and $b_d=0$. Let $i<d$. The entry of $B_iC_i^T$ at $(z,z')$ is the number of $y\in\Gamma_i(o)$ at distance $i+1$ from $z$ and at
+distance $i-1$ from $z'$. It is $0$ if $z$ and $z'$ are equal or adjacent. If $z$ and $z'$ have distance $2$,
+every vertex $y$ at distance $i+1$ from $z$ and $i-1$ from $z'$ has distance $i$ from $o$, by the triangle
+inequality; so the entry is $p^2_{i+1,i-1}$. Hence $B_iC_i^T=p\,(J-I-L)$ with a constant $p$. The row sums are
+$c_i\cdot n_ib_i/k$ on the left and $p\,b_1$ on the right, since $k-1-a=b_1$. Thus
+$\frac k{n_i}B_iC_i^T=\frac{b_ic_i}{b_1}(J-I-L)$.
+\end{proof}
+
+\begin{lemma}\label{lem:cumulative}
+For $1\le i\le d-1$ we have
+\[
+ G_i+\frac{b_i}{c_{i+1}}U_{i+1}=b_i\Bigl(I+\frac{k+1-b_i-c_{i+1}}{b_1}(L+I)\Bigr)P .
+\]
+\end{lemma}
+\begin{proof}
+Let $S=A_0+A_1+\dots+A_i$. The matrix $S^2$ is a linear combination of distance matrices; let $s_0,s_1,s_2$ be
+its entries at pairs at distance $0,1,2$. The block of $S$ with rows in $X$ and columns in $\Gamma_j(o)$ is
+$J$ for $j\le i-1$, $J-B_i$ for $j=i$, $C_{i+1}$ for $j=i+1$, and $0$ for $j\ge i+2$. Restricting $S^2$ to
+$X\times X$ and multiplying by $P$ on both sides gives
+\begin{equation}\label{eq:cum1}
+ P\bigl(s_0I+s_1L+s_2(J-I-L)\bigr)P=P\bigl(B_iB_i^T+C_{i+1}C_{i+1}^T\bigr)P
+ =\frac{n_i}kG_i+\frac{n_{i+1}}kU_{i+1}.
+\end{equation}
+Let $z\sim z'$ and $\varepsilon=p^1_{i,i+1}=n_ib_i/k$. Then $s_0-s_1$ counts the vertices $y$ at distance at
+most $i$ from $z$ and more than $i$ from $z'$, so $s_0-s_1=\varepsilon$. By~\eqref{eq:rec},
+$AS=kS-b_iA_i+c_{i+1}A_{i+1}$. We multiply by $S$ and compare the entries at $(z,z')$. The entries of $A_iS$
+and $A_{i+1}S$ there are $n_i-\varepsilon$ and $\varepsilon$, so
+\[
+ s_0+as_1+b_1s_2=ks_1-b_i(n_i-\varepsilon)+c_{i+1}\varepsilon .
+\]
+With $1+a+b_1=k$ and $b_in_i=k\varepsilon$ this becomes
+$b_1(s_0-s_2)=(2k-a-b_i-c_{i+1})\varepsilon=(b_1+k+1-b_i-c_{i+1})\varepsilon$, hence
+$s_1-s_2=\varepsilon(k+1-b_i-c_{i+1})/b_1$. The left side of~\eqref{eq:cum1} equals
+$\bigl(\varepsilon I+(s_1-s_2)(L+I)\bigr)P$. Multiplying by $k/n_i$ and using $n_{i+1}/n_i=b_i/c_{i+1}$ proves
+the lemma.
+\end{proof}
+
+\subsection{Products of columns of an eigenmatrix}
+
+Put
+\[
+ \delta=\frac{q(\beta+1)}{b^2},\qquad v_j=\frac{q(\beta+1)b^{-j}-q-\beta}{b-1}\quad(0\le j\le d),\qquad
+ \theta=k-b\delta,\qquad \psi=k-(b+1)\delta .
+\]
+Then $v_0=k$ and $v_j-v_{j+1}=\delta b^{1-j}$, so $v_1=\theta$ and $v_2=\psi$. The following identities are
+immediate from~\eqref{eq:par} and $(b-1)\br i=b^i-1$:
+\begin{equation}\label{eq:three}
+ k-v_i=\delta b^{2-i}\br i,\qquad (b-1)v_i+q+\beta=\delta b^{2-i},\qquad b_i-b\,c_i=b^iv_i .
+\end{equation}
+For a sequence $f=(f_0,\dots,f_d)$ let $(Tf)_i=c_if_{i-1}+a_if_i+b_if_{i+1}$, where $c_0=b_d=0$. We claim that
+\begin{equation}\label{eq:T}
+ T1=k,\qquad Tv=\theta v,\qquad Tv^2=\psi v^2+a\delta v+(b+1)\delta k ,
+\end{equation}
+where $v^2$ is the sequence of squares. The first identity is clear. For the second,
+$(Tv)_i=kv_i+c_i\delta b^{2-i}-b_i\delta b^{1-i}=kv_i-\delta b^{1-i}(b_i-bc_i)=\theta v_i$ by~\eqref{eq:three}.
+For the third, the same computation gives
+$(Tv^2)_i=kv_i^2-2b\delta v_i^2+\delta^2b^{2-2i}(b^2c_i+b_i)$. Here $b^2c_i+b_i=(b^2+b)c_i+b^iv_i$, and
+by~\eqref{eq:three} and $c_i=\br ib^{i-1}$
+\begin{align*}
+ \delta b^{2-2i}(b^2c_i+b_i)&=(b+1)\,\delta b^{2-i}\br i+\delta b^{2-i}v_i\\
+ &=(b+1)(k-v_i)+\bigl((b-1)v_i+q+\beta\bigr)v_i=(b-1)v_i^2+av_i+(b+1)k ,
+\end{align*}
+which proves~\eqref{eq:T} because $k-2b\delta+(b-1)\delta=\psi$.
+
+Let $V=\sum_jv_jA_j$. By~\eqref{eq:rec}, multiplication of $\sum_jf_jA_j$ by $A$ replaces $f$ by $Tf$.
+Therefore $AV=\theta V$ and $A(V\circ V)=\psi\,V\circ V+a\delta V+(b+1)\delta k J$. Since $V$ is a polynomial in
+$A$, also $V^2=\kappa V$ for some real number $\kappa$.
+
+\begin{lemma}\label{lem:columns}
+Let $Q=(A-\theta I)(A-\psi I)$. For vertices $x,y$ let $f^{xy}$ be the entrywise product of the columns $x$ and
+$y$ of $V$. Then $Qf^{xy}=b(b+1)\delta^2\,V_{xy}\,\one$.
+\end{lemma}
+\begin{proof}
+From the formulas above,
+\begin{equation}\label{eq:QVV}
+ Q(V\circ V)=(A-\theta I)\bigl(a\delta V+(b+1)\delta kJ\bigr)=(b+1)\delta k(k-\theta)J=b(b+1)\delta^2kJ .
+\end{equation}
+The matrix $\sum_{x,y}f^{xy}(f^{xy})^T$, summed over all ordered pairs of vertices, has the entries
+$\bigl((V^2)_{ww'}\bigr)^2=\kappa^2V_{ww'}^2$. Hence $\sum_{x,y}(Qf^{xy})(Qf^{xy})^T=\kappa^2Q(V\circ V)Q$ is a
+multiple of $J$ by~\eqref{eq:QVV}. For two vertices $w,w'$ it follows that the sum over $(x,y)$ of the squares
+of $(Qf^{xy})_w-(Qf^{xy})_{w'}$ is $0$. So every vector $Qf^{xy}$ is constant, $Qf^{xy}=\gamma_{xy}\one$.
+The graph has $n_0+\dots+n_d$ vertices, so summing the entries gives
+$(n_0+\dots+n_d)\,\gamma_{xy}=(k-\theta)(k-\psi)\one^Tf^{xy}=(k-\theta)(k-\psi)\kappa V_{xy}$,
+so $\gamma_{xy}=\gamma V_{xy}$ with $\gamma$ independent of $x$ and $y$. For $x=y$ the vector $f^{xx}$ is a
+column of $V\circ V$ and $V_{xx}=k$, so~\eqref{eq:QVV} yields $\gamma=b(b+1)\delta^2$.
+\end{proof}
+
+\begin{lemma}\label{lem:Y}
+For $0\le i\le d$ let $V_i$ be the block of $V$ with rows in $X$ and columns in $\Gamma_i(o)$, and let
+$Y_i=\frac k{n_i}PV_iV_i^TP$. Then
+\[
+ Y_i=\delta\,(k-v_i)\,\bigl(L+(b+1)I\bigr)\Bigl(I+\frac{v_i+1}{b_1}(L+I)\Bigr)P .
+\]
+\end{lemma}
+\begin{proof}
+For $z,z'\in X$ the entry of $\frac1{n_i}V_iV_i^T$ at $(z,z')$ is the average of $f^{zz'}$ over $\Gamma_i(o)$.
+If a vector $f$ has the averages $f_0,\dots,f_d$ over the layers, then $Af$ has the averages $(Tf)_i$: the sum
+of $Af$ over $\Gamma_i(o)$ counts every entry of $f$ in the layers $i-1,i,i+1$ with multiplicity
+$b_{i-1},a_i,c_{i+1}$, and $n_{i-1}b_{i-1}=n_ic_i$, $n_{i+1}c_{i+1}=n_ib_i$. So Lemma~\ref{lem:columns}
+gives, for $0\le i\le d$,
+\begin{equation}\label{eq:second}
+ \bigl((T-\theta)(T-\psi)Y\bigr)_i=b(b+1)\delta^2k\,PV|_{X\times X}P=b(b+1)\delta^3k\bigl(L+(b+1)I\bigr)P ,
+\end{equation}
+because $V|_{X\times X}=kI+\theta L+\psi(J-I-L)$ with $k-\psi=(b+1)\delta$ and $\theta-\psi=\delta$. Moreover
+$Y_0=0$, since $V_0=\theta\one$, and $Y_1=(PV|_{X\times X}P)^2=\delta^2\bigl(L+(b+1)I\bigr)^2P$. For
+$0\le i\le d-2$ the matrix $Y_{i+2}$ occurs in~\eqref{eq:second} with the coefficient $b_ib_{i+1}\ne0$; so
+\eqref{eq:second} and $Y_0,Y_1$ determine all $Y_i$. It remains to check that the matrices on the right of the
+lemma have these properties. For $i=0$ the value is $0$ since $v_0=k$. For $i=1$ we have $k-v_1=b\delta$ and
+$b_1=b(\theta+1)$ by~\eqref{eq:three}, and the value is
+$b\delta^2\bigl(L+(b+1)I\bigr)\bigl(I+\frac1b(L+I)\bigr)P=\delta^2\bigl(L+(b+1)I\bigr)^2P$. By~\eqref{eq:T}, the
+operator $(T-\theta)(T-\psi)$ maps the constant sequence $1$ to $(k-\theta)(k-\psi)=b(b+1)\delta^2$, the
+sequence $v$ to $0$, and $v^2$ to $(T-\theta)(a\delta v+(b+1)\delta k)=b(b+1)\delta^2k$. With $H=\frac1{b_1}(L+I)$
+the sequence $(k-v_i)(I+(v_i+1)H)$ has the constant term $k(I+H)$ and the quadratic term $-Hv^2$, so it is mapped
+to $b(b+1)\delta^2\bigl(k(I+H)-kH\bigr)=b(b+1)\delta^2k\,I$. This is~\eqref{eq:second}.
+\end{proof}
+
+\subsection{Closed forms}
+
+\begin{proposition}\label{prop:closed}
+For $1\le i\le d$,
+\begin{align*}
+ U_i&=c_i\Bigl(I+\frac{\br{i-1}}{b_1}(L+I)\bigl((q+\beta-2b-b^i)I-L\bigr)\Bigr)P,\\
+ M_i&=-\frac{b_ic_i}{b_1}(L+I)P,\\
+ G_i&=\frac{\br ib_i}{b_1}(L+I)\bigl(L+(b+1-b^i)I\bigr)P .
+\end{align*}
+\end{proposition}
+\begin{proof}
+The formula for $M_i$ is Lemma~\ref{lem:mixed}. Since $V_i=v_iJ+\delta b^{2-i}\bigl(C_i-\frac1bB_i\bigr)$ and
+$M_i$ is symmetric, $Y_i=\delta^2b^{4-2i}\bigl(U_i-\frac2bM_i+\frac1{b^2}G_i\bigr)$. As
+$k-v_i=\delta b^{3-2i}c_i$ by~\eqref{eq:three}, Lemma~\ref{lem:Y} becomes
+\begin{equation}\label{eq:UMG}
+ b^2U_i-2bM_i+G_i=b\,c_i\bigl(L+(b+1)I\bigr)\Bigl(I+\frac{v_i+1}{b_1}(L+I)\Bigr)P .
+\end{equation}
+We have $U_1=P$, which agrees with the claim because $\br0=0$. Given $U_i$, equation~\eqref{eq:UMG} determines
+$G_i$, and then Lemma~\ref{lem:cumulative} determines $U_{i+1}$. So we only have to verify that the stated
+expressions satisfy both equations. Replace $L$ by a variable $h$.
+
+\emph{Equation~\eqref{eq:UMG}.} Divide by $c_i=\br ib^{i-1}$, subtract $b^2$ on both sides and divide by
+$(h+1)/b_1$. What remains is
+\[
+ b^2\br{i-1}(q+\beta-2b-b^i-h)+2b\,b_i+b^{1-i}b_i(h+b+1-b^i)=b\,b_1+b(h+b+1)(v_i+1).
+\]
+Both sides are linear in $h$. The coefficients of $h$ agree, since $b^{1-i}b_i=bv_i+b\br i$ by~\eqref{eq:three}
+and $\br i-b\br{i-1}=1$. For $h=-(b+1)$ and after division by $b$ the equation reads
+$(\br i-1)(q+\beta+1-b-b^i)=b_1-b_i$; it holds because
+\[
+ b_1-b_i=\br d(b^i-b)-(\beta+1-b)+\br i(\beta+1-b^i),\qquad \br d(b^i-b)=(q-1)(\br i-1),
+\]
+and $b^i-b=(b-1)(\br i-1)$.
+
+\emph{Lemma~\ref{lem:cumulative}.} Divide by $b_i$, subtract $1$ and divide by $(h+1)/b_1$. What remains is
+$\br i(q+\beta+1-b-b^i-b^{i+1})=k+1-b_i-c_{i+1}$. The right side is $a_i+c_i+1-c_{i+1}$, where
+$c_{i+1}=(1+b\br i)b^i$ and $b^i-1=(b-1)\br i$, and the claim follows from~\eqref{eq:par}.
+\end{proof}
+
+For a number $h$ let $U_i(h),M_i(h),G_i(h)$ be the values of the three polynomials in
+Proposition~\ref{prop:closed} at $L=h$. If $x\in\one^\perp$ is a unit vector with $Lx=hx$, then
+$\bigl(\begin{smallmatrix}G_i(h)&M_i(h)\\M_i(h)&U_i(h)\end{smallmatrix}\bigr)$ is the Gram matrix of the vectors
+$\sqrt{k/n_i}\,B_i^Tx$ and $\sqrt{k/n_i}\,C_i^Tx$. Expanding the determinant gives
+\begin{equation}\label{eq:det}
+ U_i(h)G_i(h)-M_i(h)^2=-\frac{\br{i-1}\br i^2b^{i-1}b_i}{b_1^2}\,(h+1)(h+b+1)(h-\beta+b)(h-q+b+1).
+\end{equation}
+
+\section{Local eigenvalues}\label{sec:local}
+
+\begin{lemma}\label{lem:eig}
+Let $\Gamma$ have classical parameters $(d,b,b-1,\beta)$ with $b\ge2$, $d\ge3$ and $\beta\le q-1$. Every eigenvalue
+$h$ of $L$ on $\one^\perp$ satisfies $h=\beta-b$ or $-b-1\le h\le-1$. In particular $a$ is a simple eigenvalue of
+$L$, and the local graph is connected.
+\end{lemma}
+\begin{proof}
+Let $w_0=1$ and $w_{i+1}=-\dfrac{b^i}{\beta+1-b^i}w_i$ for $0\le i<d$; the denominators are positive since
+$b_i>0$. For $i\ge1$ this gives $c_iw_{i-1}=-\br i(\beta+1-b^{i-1})w_i$, and $b_iw_{i+1}=-(\br d-\br i)b^iw_i$ for
+$i<d$. Hence
+\[
+ (Tw)_i=\bigl(k-(\br d-\br i)(\beta+1)-\br i(\beta+1)\bigr)w_i=-\br dw_i\qquad(0\le i\le d).
+\]
+So $E=\sum_jw_jA_j$ satisfies $AE=-\br dE$, and $E^2=\kappa'E$ with $\kappa'=\sum_jn_jw_j^2>0$. Therefore $E$ is
+positive semidefinite, and so is its restriction $I+w_1L+w_2(J-I-L)$ to $X$. On $\one^\perp$ this means
+$1-w_2+(w_1-w_2)h\ge0$. With $w_1=-1/\beta$ and $w_2=b/(\beta(\beta+1-b))$, multiplication by
+$\beta(\beta+1-b)>0$ gives
+\[
+ \beta(\beta+1-b)-b-h(\beta+1)=(\beta+1)(\beta-b-h)\ge0,
+\]
+that is, $h\le\beta-b$. Now let $h<\beta-b$. The determinant~\eqref{eq:det} for $i=2$ is nonnegative and
+$b_2>0$, so $(h+1)(h+b+1)(h-\beta+b)(h-q+b+1)\le0$. Since $h<\beta-b\le q-b-1$, the last two factors are negative.
+Hence $(h+1)(h+b+1)\le0$. Finally $a=q+\beta-b-1>\beta-b$ is not an eigenvalue on $\one^\perp$, so the
+multiplicity of $a$, which is the number of components of the local graph, is $1$.
+\end{proof}
+
+The four roots in~\eqref{eq:det} are the roots of the Terwilliger polynomial of $\Gamma$, and
+Lemma~\ref{lem:eig} is the case $\alpha=b-1$ of \cite[Lemma~3.1]{GV}, whose hypothesis $\beta\le\alpha\br d$ reads
+$\beta\le q-1$ here.
+
+\section{Base two: proof of Theorem~\ref{thm:main2}}\label{sec:two}
+
+In this section $\Gamma$ has classical parameters $(d,2,1,\beta)$ with $d\ge3$ and $\beta\le q-2$, where $q=2^d$.
+We derive a contradiction. By~\eqref{eq:par} and Lemma~\ref{lem:lower},
+\[
+ k=(q-1)\beta,\qquad a=q+\beta-3,\qquad b_1=(q-2)(\beta-1),\qquad \beta\in\ZZ,\qquad \beta\ge q/2 .
+\]
+
+\subsection{Multiplicities}\label{sec:mult}
+
+By Lemma~\ref{lem:eig} the eigenvalues of $L$ on $\one^\perp$ are $\beta-2$ or lie in $[-3,-1]$. They are
+integers: let $\eta\in(-3,-1)$ be an eigenvalue that is not an integer. Its algebraic conjugates are eigenvalues
+of $L$, irrational and hence different from $a$ and $\beta-2$, so they lie in $(-3,-1)$. Then $\eta+2$ is a
+nonzero algebraic integer all of whose conjugates have absolute value less than $1$; the product of the conjugates
+would be a nonzero integer of absolute value less than $1$. So $L$ has the eigenvalue $a$ once and the eigenvalues
+$\beta-2,-1,-2,-3$ with multiplicities $m_1,m_2,m_3,m_4\ge0$. Put
+\[
+ t=(q-2)(q+\beta-1)-\beta m_1\in\ZZ .
+\]
+The equations $\tr I=k$, $\tr L=0$ and $\tr L^2=ka$ give
+\begin{equation}\label{eq:mult}
+\begin{aligned}
+ m_1&=\frac{(q-2)(q+\beta-1)-t}{\beta},& m_2&=\frac{t(\beta+1)}2-(q-1-\beta)(q-1),\\
+ m_3&=\frac{\bigl((q-2)(q-1)-t(\beta+1)\bigr)(\beta-1)}{\beta},& m_4&=\frac{t(\beta-1)}2 ,
+\end{aligned}
+\end{equation}
+which is \cite[(5)]{GV}. We use the parameters
+\begin{equation}\label{eq:xy}
+ y=q-1-\beta,\qquad v=\frac{t(\beta+1)}{(q-1)(q-2)},\qquad x=\frac{y+v}{\beta},\qquad\text{so}\quad
+ q=\beta(1+x)+1-v .
+\end{equation}
+The number $v$ of this section is unrelated to the sequence $v_i$ of Section~\ref{sec:layers}. We have $y\ge1$, and
+$m_4,m_3,m_2\ge0$ give
+\begin{equation}\label{eq:vrange}
+ 0\le v\le1,\qquad v\ge\frac{2y}{q-2}.
+\end{equation}
+
+\begin{lemma}\label{lem:half}
+$\beta\ne q/2$.
+\end{lemma}
+\begin{proof}
+If $\beta=q/2$, then $y=(q-2)/2$ and~\eqref{eq:vrange} forces $v=1$, so
+$t=\dfrac{2(q-1)(q-2)}{q+2}=2q-10+\dfrac{24}{q+2}$. For $q=8$ and $q=16$ the last term is $12/5$ and $4/3$, and for
+$q\ge32$ it lies strictly between $0$ and $1$. So $t$ is not an integer.
+\end{proof}
+
+From now on $q/2+1\le\beta\le q-2$.
+
+\subsection{Integer matrices in a layer}\label{sec:squares}
+
+Let $2\le i\le d-1$ and
+\begin{equation}\label{eq:lcR}
+\begin{gathered}
+ l=2^{i-1},\qquad m=2l-1,\qquad c=c_i=lm,\qquad R=b_i=(q-2l)(\beta+1-2l),\\
+ T=q+\beta-3l,\qquad a_i=mT .
+\end{gathered}
+\end{equation}
+Here $l\le q/4$, so $T>0$. For a polynomial $F(h)$ that takes the value $F_0$ on $\one$ let
+\[
+ \avg F=\frac1k\bigl(F_0+m_1F(\beta-2)+m_2F(-1)+m_3F(-2)+m_4F(-3)\bigr).
+\]
+The matrices $\frac k{n_i}C_iC_i^T$, $\frac k{n_i}B_iC_i^T$, $\frac k{n_i}B_iB_i^T$ have the eigenvector $\one$
+with eigenvalues $c^2,cR,R^2$, and on $\one^\perp$ they are $U_i,M_i,G_i$. In expressions such as $\avg{hU}$ and
+$\avg{h^2U}$ the values on $\one$ are $ac^2$ and $a^2c^2$, and similarly for $M=M_i$ and $G=G_i$.
+
+\begin{lemma}\label{lem:averages}
+Let $\mu=(l-1)(2+x)$ and $\nu=a-m(2+x)$. Then
+\begin{align*}
+ \avg{hU}&=c\mu,\qquad \avg{hG}=R\nu,\qquad \avg{h^2M}=cR(2+x),\\
+ \avg{h^2U}&=c\Bigl(\mu^2+lT+(l-1)\Bigl(l(1-x)(3+x)+x(1+x)-\frac{vq}\beta\Bigr)\Bigr),\\
+ \avg{h^2G}&=R\Bigl(\nu^2+m\Bigl((1+x)(2+x)(\beta+1-2l)+\frac{v(1-v)}\beta\Bigr)\Bigr).
+\end{align*}
+\end{lemma}
+\begin{proof}
+Insert~\eqref{eq:mult} and Proposition~\ref{prop:closed}. After multiplication by the denominators each formula is
+an identity between polynomials in $q,\beta,l,t$. The program of Section~\ref{sec:program} expands them.
+\end{proof}
+
+For integers $j$ and real $s$ put $I_j(s)=(2j+1)s-j(j+1)=s^2-(s-j)(s-j-1)$. If $z$ is an integer, then
+$(z-j)(z-j-1)\ge0$ and so $z^2\ge I_j(z)$.
+
+\begin{proposition}\label{prop:squares}
+Let $p,r$ be integers and
+\begin{align*}
+ \mathcal A&=\avg{h^2U}-c\,I_p(\mu)-\frac{c^2(a-\mu)^2}{a_i},\qquad
+ \mathcal B=\avg{h^2G}-R\,I_r(\nu)-\frac{R^2(a-\nu)^2}{a_i},\\
+ \mathcal E&=\avg{h^2M}-\frac{cR(a-\mu)(a-\nu)}{a_i}.
+\end{align*}
+Then $\mathcal A\xi^2+2\mathcal E\xi\eta+\mathcal B\eta^2\ge0$ for all real $\xi,\eta$. Consequently
+$\mathcal E^2\le\mathcal A\mathcal B$.
+\end{proposition}
+\begin{proof}
+Let $W=LC_i$ and $Z=LB_i$. These are nonnegative integer matrices with rows indexed by $X$ and columns by
+$\Gamma_i(o)$, and $W_{zu}$ is the number of neighbours $z'\in X$ of $z$ at distance $i-1$ from $u$. If $z$ has
+distance $i+1$ from $u$, then $z$ has no neighbour at distance $i-1$ from $u$. So $W$ vanishes on the support of
+$B_i$, and in the same way $Z$ vanishes on the support of $C_i$. Each column $u$ splits $X$ into the $c$ rows in
+the support of $C_i$, the $R$ rows in the support of $B_i$ and the $a_i$ remaining rows. We take averages over the
+$n_i$ columns.
+
+The average of $\sum_zW_{zu}^2$ is $\frac1{n_i}\tr(C_i^TL^2C_i)=\avg{h^2U}$; the averages of $\sum_zZ_{zu}^2$ and
+$\sum_zW_{zu}Z_{zu}$ are $\avg{h^2G}$ and $\avg{h^2M}$. The sum of $W_{zu}$ over the support of $C_i$ has the average
+$\frac1{n_i}\tr(C_i^TLC_i)=\avg{hU}=c\mu$. Every column of $W$ has sum $ac$, so the sum over the remaining rows has the
+average $c(a-\mu)$. Similarly the sum of $Z_{zu}$ over the support of $B_i$ has the average $R\nu$ and the sum over the
+remaining rows has the average $R(a-\nu)$.
+
+Now consider the average of $\sum_z(\xi W_{zu}+\eta Z_{zu})^2$, which is
+$\avg{h^2U}\xi^2+2\avg{h^2M}\xi\eta+\avg{h^2G}\eta^2$. On the support of $C_i$ the summand is $\xi^2W_{zu}^2$, and
+$W_{zu}^2\ge I_p(W_{zu})$ shows that this part is at least $\xi^2c\,I_p(\mu)$. On the support of $B_i$ the part is at
+least $\eta^2R\,I_r(\nu)$. By the Cauchy--Schwarz inequality for the $a_in_i$ remaining entries, their part is at least
+$\frac1{a_i}\bigl(\xi c(a-\mu)+\eta R(a-\nu)\bigr)^2$. Subtracting the three lower bounds gives the claim.
+\end{proof}
+
+We take $p=2(l-1)$ and $r=a-2m-1-e$ with an integer $e$. Since $a-\mu=T+(l-1)(1-x)$ and $a-\nu=m(2+x)$, the products
+that occur in $I_p(\mu)$ and $I_r(\nu)$ are
+\[
+ (\mu-p)(\mu-p-1)=(l-1)x\bigl((l-1)x-1\bigr),\qquad (\nu-r)(\nu-r-1)=(e-mx)(e+1-mx).
+\]
+Put
+\[
+ g=l(1-x)-1+v,\qquad \kappa_e=\frac{v(1-v)}\beta+\frac{(e-mx)(e+1-mx)}m .
+\]
+By~\eqref{eq:xy} we have $(1+x)T-(2+x)(q-2l)=g$. With Lemma~\ref{lem:averages} this gives
+\begin{equation}\label{eq:ABD}
+\begin{gathered}
+ \frac{\mathcal A}c=(l-1)\Bigl(l-\frac{vq}\beta-\frac{l(l-1)(1-x)^2}T\Bigr),\qquad
+ \frac{\mathcal B}R=m\Bigl(\frac{(2+x)(\beta+1-2l)g}T+\kappa_e\Bigr),\\
+ \frac{\mathcal E}{cR}=-\frac{(l-1)(1-x)(2+x)}T ,
+\end{gathered}
+\end{equation}
+and therefore
+\begin{equation}\label{eq:DAB}
+ \mathcal E^2-\mathcal A\mathcal B=\frac{(l-1)\,m\,cR\,\beta}{T}\;P_e ,
+\end{equation}
+where
+\begin{equation}\label{eq:P}
+\begin{aligned}
+ P_e&=l(l-1)(1-x)^2\Bigl((1+x)(2+x)\frac{\beta+1-2l}\beta+\frac{\kappa_e}\beta\Bigr)\\
+ &\quad-\Bigl(l-\frac{vq}\beta\Bigr)\Bigl((2+x)\frac{\beta+1-2l}\beta\,g+\frac T\beta\,\kappa_e\Bigr).
+\end{aligned}
+\end{equation}
+Indeed, inserting~\eqref{eq:ABD} and collecting the terms with $l(l-1)(1-x)^2$ produces the factor
+$(2+x)(\beta+1-2l)\bigl((2+x)(q-2l)+g\bigr)+T\kappa_e=T\bigl((1+x)(2+x)(\beta+1-2l)+\kappa_e\bigr)$. With
+$\omega=1/\beta$ we have
+\[
+ \frac q\beta=1+x+(1-v)\omega,\qquad \frac{\beta+1-2l}\beta=1-(2l-1)\omega,\qquad
+ \frac T\beta=2+x+(1-v-3l)\omega,
+\]
+so $P_e=P_e(l;x,v,\omega)$ is a polynomial in $x,v,\omega$ for fixed $l$ and $e$, and for $e=0$ also a polynomial in $l$.
+Since all factors in front of $P_e$ in~\eqref{eq:DAB} are positive, Proposition~\ref{prop:squares} yields the
+criterion that we use.
+
+\begin{corollary}\label{cor:criterion}
+If $P_e(2^{i-1};x,v,1/\beta)>0$ for some $i$ with $2\le i\le d-1$ and some integer $e$, then $\Gamma$ does not exist.
+\end{corollary}
+
+For example, let $d=3$ and $\beta=6$, that is, the intersection array $\{42,30,12;1,6,28\}$. The only integral solution
+of~\eqref{eq:mult} is $t=6$ with $(m_1,m_2,m_3,m_4)=(12,14,0,15)$. Here $x=1/3$ and $v=1$. For $i=2$ and $e=1$ we get
+$\kappa_1=0$, $g=4/3$ and
+$P_1=2\cdot\frac49\cdot\frac{14}9-\frac23\cdot\frac{14}9=\frac{28}{81}>0$.
+
+The graphs $\Bil_2(d\times d)$ have $\beta=q-1$ and $x=v=0$. Then $\kappa_0=0$, $g=l-1$, and $P_0=0$ for every $l$. So
+the criterion does not exclude them, and $\mathcal E^2=\mathcal A\mathcal B$ in every layer.
+
+\subsection{Diameter at least seven}\label{sec:large}
+
+Let $d\ge7$. Then $\beta\ge q/2+1\ge65$. We collect some inequalities.
+\begin{enumerate}
+\item[(a)] $0<x<1$. Indeed $y\ge1$, and $q\le2\beta-2$ gives $y+v\le\beta-3+1<\beta$.
+\item[(b)] $vq\ge2\beta x$, because $v(q-2)\ge2y=2(\beta x-v)$.
+\item[(c)] $v\ge\dfrac{2x}{1+x+(1-v)/\beta}$, which is (b) with~\eqref{eq:xy}.
+\item[(d)] $(1-v)\bigl(1+x-\frac v\beta\bigr)\le1-x$, because
+ $vq-2\beta x=\beta(1-x)-(1-v)\bigl(\beta(1+x)-v\bigr)$.
+\item[(e)] $\beta(1-x)=2\beta-q+1-v\ge2$.
+\end{enumerate}
+
+\noindent\textbf{Case 1: $x<\frac{11}{50}$.} Let $i\ge2$ be minimal such that $l=2^{i-1}$ satisfies
+$lx\ge\frac{11}{50}$, and put $Z=lx$. Then $Z<\frac{11}{25}$: for $i=2$ because $x<\frac{11}{50}$, and for $i>2$ by
+minimality. We claim that
+\begin{equation}\label{eq:lbeta}
+ \frac l\beta=\frac Z{y+v}<\frac{11}{50}.
+\end{equation}
+This is clear for $y\ge2$. If $y=1$, then $\beta=q-2$, and~\eqref{eq:mult} shows that $\beta$ divides $t$. Also $t>0$,
+since $m_2\ge0$. So $t\ge\beta$ and $v=t/(q-2)=t/\beta\ge1$. Hence $v=1$ and $y+v=2$, which proves the claim. In
+particular $l<\frac{11}{50}q<q/4$, so $i\le d-2$ and the layer $i$ may be used in Corollary~\ref{cor:criterion}. We take
+$e=0$. In the variables
+\[
+ Z=lx,\qquad H=\frac1l,\qquad W=\frac l\beta,\qquad v,
+\]
+that is, $x=ZH$ and $\omega=WH$, the expression $P_0$ is a polynomial, and our point lies in
+$[\frac{11}{50},\frac{11}{25}]\times[0,\frac12]\times[0,\frac14]\times[0,1]$. This set is divided into the eight boxes
+with $v\in[\frac{j-1}8,\frac j8]$, $1\le j\le8$. On each of them $P_0>0$ by Lemma~\ref{lem:bernstein} below.
+
+\smallskip
+\noindent\textbf{Case 2: $\frac{11}{50}\le x\le\frac23$.} We take $i=2$, so $l=2$, with $e=0$ for $x\le\frac13$ and
+$e=1$ for $x>\frac13$. Let $s=\frac15$ in the first case and $s=\frac13$ in the second. The right side of (c) increases
+with $x$ if $(1-v)/\beta$ is kept fixed, and $(1-v)/\beta\le\frac1{65}$. Hence
+\[
+ v\ge\frac{2s}{1+s+\frac1{65}}\ge\frac{2s}{1+s}-\frac1{65}\cdot\frac{2s}{(1+s)^2}>\frac{2s}{1+s}-\frac1{64},
+\]
+where $2s/(1+s)$ is $\frac13$ and $\frac12$, respectively. Together with $0\le\omega\le\frac1{64}$ this places
+$(x,\omega,v)$ in the boxes 9 and 10 of Table~\ref{tab:boxes}.
+
+\smallskip
+\noindent\textbf{Case 3: $x>\frac23$.} We take $l=2$ and $e=2$ and write $v=1-(1-x)V$ and $\omega=(1-x)W$. By (d) and
+$x>\frac23>v/\beta$ we have $0\le V\le1$, and $0\le W\le\frac12$ by (e). The polynomial
+$P_2(2;x,1-(1-x)V,(1-x)W)$ is divisible by $(1-x)^2$, and the quotient is positive on the box 11 of
+Table~\ref{tab:boxes}.
+
+\begin{table}[ht]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lllllr@{}}
+\hline
+box & $l$, $e$ & variables and ranges & degrees & number & smallest coefficient\\
+\hline
+1--8 & free, $0$ & $Z\in[\frac{11}{50},\frac{11}{25}]$, $H\in[0,\frac12]$, $W\in[0,\frac14]$, $v\in[\frac{j-1}8,\frac j8]$
+ & $(4,4,3,5)$ & $8\cdot600$ & $\frac{1010466741}{128000000000}$\\
+9 & $2$, $0$ & $x\in[\frac15,\frac13]$, $\omega\in[0,\frac1{64}]$, $v\in[\frac13-\frac1{64},1]$
+ & $(4,3,5)$ & $120$ & $\frac{9847709814551}{166988328468480}$\\
+10 & $2$, $1$ & $x\in[\frac13,\frac23]$, $\omega\in[0,\frac1{64}]$, $v\in[\frac12-\frac1{64},1]$
+ & $(4,3,5)$ & $120$ & $\frac{35214867373}{434865438720}$\\
+11 & $2$, $2$ & $x\in[\frac23,1]$, $W\in[0,\frac12]$, $V\in[0,1]$ & $(6,3,5)$ & $168$ & $\frac{341}{810}$\\
+\hline
+\end{tabular}
+\caption{The eleven boxes. The total number of Bernstein coefficients is $5{,}208$. For box 11 the polynomial is
+$P_2/(1-x)^2$.}
+\label{tab:boxes}
+\end{table}
+
+\begin{lemma}\label{lem:bernstein}
+On each of the eleven closed boxes of Table~\ref{tab:boxes} the polynomial in question is positive.
+\end{lemma}
+\begin{proof}
+An affine substitution maps the box to the unit cube. A polynomial $\sum_\iota\gamma_\iota u^\iota$ in $u\in[0,1]^r$ of
+degree at most $D_j$ in $u_j$ equals $\sum_\lambda\beta_\lambda\prod_j\binom{D_j}{\lambda_j}u_j^{\lambda_j}(1-u_j)^{D_j-\lambda_j}$
+with the Bernstein coefficients
+\[
+ \beta_\lambda=\sum_{\iota\le\lambda}\gamma_\iota\prod_j\binom{\lambda_j}{\iota_j}\Big/\binom{D_j}{\iota_j}.
+\]
+The products are nonnegative on the cube and their sum is $1$, so the polynomial is at least the smallest
+$\beta_\lambda$. The program computes all coefficients as rational numbers; they are positive, and the smallest
+values are listed in the table.
+\end{proof}
+
+Cases 1--3 cover all $x\in(0,1)$. By (a) and Corollary~\ref{cor:criterion}, $\Gamma$ does not exist for $d\ge7$.
+
+\subsection{Diameter three to six}\label{sec:small}
+
+For $3\le d\le6$ and $q/2<\beta\le q-2$ the numbers~\eqref{eq:mult} are nonnegative integers only for the $35$ pairs
+$(\beta,t)$ in Table~\ref{tab:cells}. In each case $P_e(2;x,v,1/\beta)>0$ for $e=\lfloor3x\rfloor$, by direct evaluation
+in rational arithmetic. Since the layer $i=2$ is available for all $d\ge3$, Corollary~\ref{cor:criterion} excludes all
+these cases.
+
+\begin{table}[ht]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lrp{0.78\textwidth}@{}}
+\hline
+$d$ & number & pairs $\beta\!:\!t$\\
+\hline
+$3$ & $2$ & 5:7, 6:6\\
+$4$ & $4$ & 9:21, 11:12, 13:15, 14:14\\
+$5$ & $9$ & 18:48, 22:28, 23:33, 24:18, 25:30, 26:20, 27:12, 29:31, 30:30\\
+$6$ & $20$ & 37:95, 39:84, 41:93, 42:84, 43:79, 44:78, 45:81, 47:52, 48:66, 50:56, 51:30, 52:58, 53:37, 55:56,
+56:42, 57:30, 58:20, 59:12, 61:63, 62:62\\
+\hline
+\end{tabular}
+\caption{The integral solutions of~\eqref{eq:mult} for $3\le d\le6$ and $2^{d-1}<\beta\le2^d-2$.}
+\label{tab:cells}
+\end{table}
+
+\subsection{Conclusion}
+
+Let $\Gamma$ be a distance-regular graph with classical parameters $(d,2,1,\beta)$, $d\ge3$ and $\beta\le2^d-1$. By
+Lemma~\ref{lem:lower}, $\beta$ is an integer, and $\beta\ge2^{d-1}$. Lemma~\ref{lem:half} and
+Sections~\ref{sec:large} and~\ref{sec:small} exclude $2^{d-1}\le\beta\le2^d-2$. This proves Theorem~\ref{thm:main2}(a). So
+$\beta=2^d-1$, and $\Gamma$ has the intersection array of $\Bil_2(d\times d)$. By the cited part (b), $\Gamma$ is isomorphic
+to $\Bil_2(d\times d)$.\qed
+
+\section{Base three: proof of Theorem~\ref{thm:main3}}\label{sec:three}
+
+Let $\Gamma$ have classical parameters $(d,3,2,q-2)$ with $q=3^d$ and $d\ge3$, so $q\ge27$. By~\eqref{eq:par},
+\[
+ k=\frac{(q-1)(q-2)}2,\quad a=2(q-3),\quad b_1=\frac{(q-3)(q-4)}2,\quad b_2=\frac{(q-9)(q-10)}2,\quad c_2=12 .
+\]
+Fix a vertex $o$ and keep the notation of Section~\ref{sec:layers}. By Lemma~\ref{lem:eig}, which applies because
+$\beta=q-2\le q-1$, every eigenvalue of $L$ on $\one^\perp$ is $q-5$ or lies in $[-4,-1]$. Let $n$ be the multiplicity of
+$q-5$. It may depend on $o$.
+
+\begin{lemma}\label{lem:lock}
+We have $n\in\{q-3,q-2\}$. If $n=q-3$, then all other eigenvalues of $L$ on $\one^\perp$ belong to $\{-4,-1\}$. If
+$n=q-2$, then they belong to $\{-3,-2\}$.
+\end{lemma}
+\begin{proof}
+Let $S$ be the sum of $(h+4)(h+1)$ over the $k-1$ eigenvalues $h$ of $L$ on $\one^\perp$. The traces of $L$ and $L^2$ give
+$S=ka-a^2-5a+4(k-1)$, that is,
+\begin{equation}\label{eq:S}
+ S=(q-3)(q-1)(q-4),\qquad S+2(k-1)=(q-2)\bigl((q-1)(q-4)+2\bigr).
+\end{equation}
+The eigenvalue $q-5$ contributes $(q-1)(q-4)$ each time it occurs, and every $h\in[-4,-1]$ contributes at most $0$.
+Therefore $n\ge q-3$, with equality only if every other eigenvalue is $-4$ or $-1$.
+
+Let $\eta\in[-4,-1]$ be an eigenvalue of $L$ and let $\eta_1,\dots,\eta_r$ be its algebraic conjugates. They are
+eigenvalues of $L$ with the same multiplicity, and they lie in $[-4,-1]$ because the integers $a$ and $q-5$ are not
+conjugate to $\eta$. The numbers $2\eta_j+5$ are nonzero,
+because $-5/2$ is not an algebraic integer, so the product of their squares is a positive integer. By the inequality of
+the arithmetic and geometric means, the average of $(2\eta_j+5)^2$ is at least $1$, with equality only if
+$2\eta_j+5=\pm1$ for all $j$. Since $(h+4)(h+1)=\frac14\bigl((2h+5)^2-9\bigr)$, the average of $(\eta_j+4)(\eta_j+1)$ is at
+least $-2$, with equality only for $\eta\in\{-3,-2\}$. Summing over all eigenvalues in $[-4,-1]$ gives
+$S\ge n(q-1)(q-4)-2(k-1-n)$, so $n\bigl((q-1)(q-4)+2\bigr)\le S+2(k-1)$ and $n\le q-2$ by~\eqref{eq:S}, with equality only if
+all other eigenvalues are $-3$ or $-2$.
+\end{proof}
+
+\begin{lemma}\label{lem:branch1}
+The case $n=q-3$ does not occur.
+\end{lemma}
+\begin{proof}
+Assume that the eigenvalues of $L$ on $\one^\perp$ belong to $\{q-5,-4,-1\}$, and let
+\[
+ D_0=\bigl(2L+(q-2)I\bigr)B_2+(q-10)(L+I)C_2 .
+\]
+This is an integer matrix. Proposition~\ref{prop:closed} with $i=2$ reads
+\[
+ U_2(h)=12\Bigl(1+\frac{(h+1)(2q-17-h)}{b_1}\Bigr),\quad M_2(h)=-\frac{12b_2(h+1)}{b_1},\quad
+ G_2(h)=\frac{4b_2(h+1)(h-5)}{b_1}.
+\]
+On the eigenspace of $h$ in $\one^\perp$ the matrix $\frac k{n_2}PD_0D_0^TP$ is the scalar
+\[
+ (2h+q-2)^2G_2(h)+2(2h+q-2)(q-10)(h+1)M_2(h)+(q-10)^2(h+1)^2U_2(h).
+\]
+For $h=-1$ it is $0$. For $h=-4$ we have $U_2=12b_2/b_1$, $M_2=36b_2/b_1$, $G_2=108b_2/b_1$, and the scalar is
+$(q-10)^2(108-216+108)b_2/b_1=0$. For $h=q-5$ we have $U_2=18(q-4)(q-9)/b_1$, and the scalar is
+\[
+ \frac{(q-4)^3}{b_1}\bigl(36b_2(q-10)-72b_2(q-10)+18(q-10)^2(q-9)\bigr)=0 .
+\]
+Hence $PD_0=0$, and every column of $D_0$ is constant. Each column has the sum $(2a+q-2)b_2+12(q-10)(a+1)$, so every
+entry of $D_0$ equals
+\[
+ \frac{(2a+q-2)b_2+12(q-10)(a+1)}k=\frac{(q-10)(5q-6)}{q-2}=5q-46-\frac{32}{q-2}.
+\]
+This is not an integer, because $q-2\ge25$ is odd. This contradiction proves the lemma.
+\end{proof}
+
+Since the vertex $o$ was arbitrary, $n=q-2$ holds at every vertex of $\Gamma$. The triangular graph $T(n')$ has the
+$2$-subsets of an $n'$-set as vertices, and two of them are adjacent if they share one element. It is strongly regular;
+its valency is $2(n'-2)$, two adjacent vertices have $n'-2$ common neighbours, and two distinct nonadjacent vertices have
+$4$ common neighbours.
+
+\begin{lemma}\label{lem:triangular}
+Let $n'>8$. A strongly regular graph $\Delta$ with the parameters of $T(n')$ is isomorphic to $T(n')$.
+\end{lemma}
+\begin{proof}
+This is part of a theorem of Seidel~\cite{S}; see also \cite[Section~9.2]{BH}. A direct argument for $n'>8$ is as
+follows. Let $x$ be a vertex of $\Delta$ and $\Sigma$ the graph induced on its neighbours. It has $2(n'-2)$ vertices and
+valency $n'-2$, and two distinct nonadjacent vertices of $\Sigma$ have at most $3$ common neighbours in $\Sigma$, since
+$x$ is a common neighbour outside of $\Sigma$. If $\Sigma$ had three pairwise nonadjacent vertices, their neighbourhoods
+would cover at least $3(n'-2)-9$ of the other $2n'-7$ vertices, so $n'\le8$. Hence the complement $\overline\Sigma$ is
+triangle-free. It has $2(n'-2)$ vertices and valency $n'-3>\frac25\cdot2(n'-2)$, so it is bipartite by the theorem of
+Andr\'asfai, Erd\H{o}s and S\'os~\cite{AES}. Being regular, it has two colour classes of size $n'-2$. So $\Sigma$ consists of
+two complete graphs on $n'-2$ vertices and a perfect matching between them.
+
+Consequently every vertex lies in exactly two cliques of size $n'-1$, and every edge lies in exactly one. Two different
+cliques of size $n'-1$ therefore share at most one vertex. Counting incidences, the number of these cliques is
+$2\binom{n'}2/(n'-1)=n'$. Mapping a vertex to the pair of cliques that contain it is injective, hence a bijection onto the
+$\binom{n'}2$ pairs of cliques, and two vertices are adjacent if and only if their pairs intersect. So $\Delta\cong T(n')$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main3}]
+Let $o$ be any vertex of $\Gamma$. By Lemmas~\ref{lem:lock} and~\ref{lem:branch1} the matrix $L$ has the eigenvalue $q-5$
+with multiplicity $q-2$, and the other eigenvalues on $\one^\perp$ belong to $\{-2,-3\}$. Let $m_{-2},m_{-3}\ge0$ be their
+multiplicities. The trace of $L$ gives
+\[
+ 2m_{-2}+3m_{-3}=a+(q-2)(q-5)=2\bigl(k-1-(q-2)\bigr)=2(m_{-2}+m_{-3}),
+\]
+so $m_{-3}=0$. By Lemma~\ref{lem:eig} the local graph is connected. It is regular with the three distinct eigenvalues
+$2(q-3),q-5,-2$, hence strongly regular. Two adjacent and two nonadjacent vertices have $\lambda$ and $\mu$ common
+neighbours, respectively, where $\mu-a=(q-5)(-2)$ and $\lambda-\mu=(q-5)-2$, so $\mu=4$ and $\lambda=q-3$. These are the parameters of
+$T(q-1)$. As $q-1\ge26>8$, Lemma~\ref{lem:triangular} shows that the local graph is $T(q-1)$. This holds for every vertex.
+
+So $\Gamma$ is a connected graph that is locally $T(N)$ with $N=q-1$. By \cite[Theorem~1.1]{F}, $\Gamma$ is a halved graph of
+the quotient $(Q_N)_K$ of the $N$-cube $Q_N$ by the orbits of a group $K$ of automorphisms that preserves the two colour
+classes of $Q_N$ and has minimum distance $d_K\ge7$; the latter means that $w$ and $w^g$ have distance at least $7$ for every
+vertex $w$ and every $g\in K$ with $g\ne1$. In particular $K$ acts semiregularly. So each colour class is a union of orbits
+of size $|K|$, and
+\[
+ |V\Gamma|=\frac{2^{N-1}}{|K|}
+\]
+is a divisor of $2^{N-1}$, hence a power of two. On the other hand $n_i=\prod_{j<i}b_j/c_{j+1}$ is the $b$-binomial coefficient of $d$ and $i$ times
+$\prod_{j<i}(\beta+1-b^j)$, and the $b$-binomial theorem gives $|V\Gamma|=\sum_in_i=(\beta+1)^d=(3^d-1)^d$. So $3^d-1$ is a
+power of two. If $d$ is odd, then $3^d-1\equiv2\pmod8$ and $3^d-1>2$, a contradiction. If $d=2g$, then $3^g-1$ and
+$3^g+1$ are powers of two with difference $2$, so $3^g-1=2$ and $d=2$, a contradiction to $d\ge3$.
+\end{proof}
+
+\begin{remark}\label{rem:cube}
+The hypothesis $d\ge3$ is needed. For $d=2$ the classical parameters $(2,3,2,7)$ belong to the folded halved $8$-cube, a
+strongly regular graph on $64=(3^2-1)^2$ vertices with valency $28$ whose local graphs are $T(8)$.
+\end{remark}
+
+\section{The verification program}\label{sec:program}
+
+The paper, the program \texttt{verify.py} and the Lean source of Section~\ref{sec:lean} form version 1.0.0 of the repository
+\href{https://github.com/karma012382/drg-classical-classification-b2-b3-lean4}{\nolinkurl{https://github.com/karma012382/drg-classical-classification-b2-b3-lean4}}.
+The program uses only the Python standard library. All computations are done with integers and exact
+fractions; the program contains no floating-point operation and checks this property on its own syntax tree. It verifies
+the following.
+\begin{enumerate}
+\item The identities of Section~\ref{sec:layers} for symbolic $b$, $\br{i-1}$, $\br d$, $\beta$, $h$:
+ \eqref{eq:par}, \eqref{eq:three}, \eqref{eq:T}, Lemma~\ref{lem:cumulative} and equation~\eqref{eq:UMG} for the closed
+ forms of Proposition~\ref{prop:closed}, \eqref{eq:det}, the eigenvalue $-\br d$ and the bound $h\le\beta-b$ in
+ Lemma~\ref{lem:eig}. It also checks the recursion that arises from the square of a single matrix $A_i$ instead of
+ $A_0+\dots+A_i$.
+\item The formulas \eqref{eq:mult}, Lemma~\ref{lem:averages}, \eqref{eq:DAB} and (d) of Section~\ref{sec:large} as polynomial
+ identities, the first two in $q,\beta,l,t$ and the last two in $\beta,l,x,v$.
+\item The $5{,}208$ Bernstein coefficients of Lemma~\ref{lem:bernstein}, including the degrees and the smallest values in
+ Table~\ref{tab:boxes}.
+\item All integral solutions of~\eqref{eq:mult} for $3\le d\le7$. There are $2,4,9,20,45$ of them, $80$ in total, and each is
+ excluded. The forms $\mathcal A,\mathcal B,\mathcal E$ are computed here directly from the multiplicities and compared
+ with~\eqref{eq:DAB}. For $\Bil_2(d\times d)$ with $3\le d\le8$ the expression $\mathcal E^2-\mathcal A\mathcal B$
+ in~\eqref{eq:DAB} with $e=0$ is $0$ in every layer $2\le i\le d-1$. (This is the negative determinant of the form in
+ Proposition~\ref{prop:squares}; the determinant~\eqref{eq:det} is a different one.)
+\item Positive controls on actual graphs. For $\Bil_2(3\times3)$, $\Bil_2(3\times4)$ and $\Bil_3(3\times3)$, with $512$,
+ $4096$ and $19683$ vertices, the matrices $C_iC_i^T$, $B_iC_i^T$, $B_iB_i^T$ are computed from the graph for $i=1,2,3$
+ and compared entry by entry with Proposition~\ref{prop:closed}. The folded halved $8$-cube of Remark~\ref{rem:cube} is
+ constructed, and its parameters and local graph are checked.
+\item The identities of Section~\ref{sec:three} in the variable $q$, and for $2\le d\le15$ the direct values: the number of
+ vertices, the nonintegrality of $5q-46-32/(q-2)$ and the fact that $3^d-1$ is a power of two only for $d=2$.
+\item The expression $\Phi$ of Section~\ref{sec:lean}, expanded for all four rows of Table~\ref{tab:slopes}. The first row is compared
+ with its two endpoint polynomials. The second to fourth rows are compared, coefficient by coefficient, with the numerators in the
+ theorems \texttt{TT\_reg20}, \texttt{TT\_reg21} and \texttt{TT\_reg22}, which are read from the Lean source. The numbers of terms are checked in all
+ rows. For $3\le d\le10$ and all integers $2^{d-1}<\beta\le2^d-2$ ($1{,}004$ values) the sign of $\Phi$ is checked at the ends of the range
+ of $v$; for the $8$ values with $y=1$ only $v=1$ is used.
+\end{enumerate}
+The command \texttt{python3 verify.py} ends with exit status $0$ if all checks pass. The command
+\texttt{python3 verify.py {-}{-}force-fail} repeats the checks with one planted error in each group and with
+the slope $701/1000$ instead of $7/10$ in Table~\ref{tab:slopes}; it ends with exit status $1$ when all planted errors are detected. The proof of Theorem~\ref{thm:main2}(a) in Section~\ref{sec:two} uses item 2 for
+Lemma~\ref{lem:averages}, item 3 for Lemma~\ref{lem:bernstein} and item 4 for Section~\ref{sec:small}. Items 1 and 6
+confirm computations that are carried out in the text, item 5 is a control, and item 7 connects the averages of
+Lemma~\ref{lem:averages} with the formal proof, which does not depend on the program.
+
+\section{The formal proof in Lean 4}\label{sec:lean}
+
+The file \texttt{DRGClassicalAllBeta/Main.lean} contains a complete formal proof of Theorem~\ref{thm:main2}(a) in
+Lean~4.35.0~\cite{L4} with Mathlib~v4.35.0~\cite{ML}. Theorem~\ref{thm:main2}(b) and Theorem~\ref{thm:main3} are outside its scope.
+
+\subsection{Statement}
+
+For a simple graph $G$ on a finite type of vertices, \texttt{IsDRG G d b c} says that $G$ is connected, that all distances
+are at most $d$ and the distance $d$ occurs, and that for any two vertices $x,y$ at distance $i$ exactly $b_i$ neighbours
+of $y$ have distance $i+1$ from $x$ and exactly $c_i$ neighbours of $y$ have distance $i-1$ from $x$. The predicate
+\texttt{HasClassicalParameters}, for integers $b,\alpha,\beta$, adds that these numbers are given by the formulas of
+Section~\ref{sec:intro}. The main theorem is
+\begin{alltt}\small
+theorem no_drg_classical_all_beta \{V : Type*\} [Finite V] (G : SimpleGraph V)
+    \{d \(\beta\) : \(\mathbb{N}\)\} (hd : 3 \(\le\) d) (h\(\beta\) : \(\beta\) \(\le\) 2 ^ d - 2) :
+    \(\neg\) HasClassicalParameters G d 2 1 \(\beta\)
+\end{alltt}
+and \texttt{no\_drg\_classical\_int} states the same for every integer $\beta\le2^d-2$, including negative ones. Since $\beta$ is an
+integer for every graph with classical parameters $(d,2,1,\beta)$ (Lemma~\ref{lem:lower}), this is Theorem~\ref{thm:main2}(a).
+
+The formal proof starts from this definition. It quotes no theorem about distance-regular graphs, in particular no
+local spectrum, no $1$-thinness and no Krein parameters. It has no gaps (no \texttt{sorry}) and introduces no axiom; it depends on
+the three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} of Lean. Two theorems about actual
+graphs show that the definition can be satisfied and that both hypotheses are needed: \texttt{control\_bil33} proves that
+$\Bil_2(3\times3)$, a graph on $512$ vertices, has classical parameters $(3,2,1,2^3-1)$, and \texttt{control\_d2} proves that the complete
+tripartite graph $K_{3,3,3}$ has classical parameters $(2,2,1,2^2-2)$.
+
+\subsection{Outline of the formal proof}
+
+The formal proof follows Sections~\ref{sec:layers}--\ref{sec:two} up to the averages. Then it uses one explicit quadratic
+expression for each remaining $\beta$ in place of the negative determinant in~\eqref{eq:DAB} and the Bernstein coefficients. We keep the notation of
+Section~\ref{sec:two}, in particular $q=2^d$, $y=q-1-\beta$, $l=2^{i-1}$ and the parameter $v$ of~\eqref{eq:xy}. All integers
+$\beta<2^{d-1}$ are excluded at the start, because $b_{d-1}=2^{d-1}(\beta+1-2^{d-1})$ is positive (\texttt{beta\_low}).
+
+\smallskip
+\noindent\textbf{Layer sums.} Let $f\in\one^\perp$ be an eigenvector of $L$ for the eigenvalue $h$. The numbers
+$\|C_i^Tf\|^2$, $f^TB_iC_i^Tf$ and $\|B_i^Tf\|^2$ are determined for all $i$ by two recurrences. One comes from the square of a single
+distance matrix $A_i$, the other one from Lemma~\ref{lem:columns}. The result is Proposition~\ref{prop:closed} for $b=2$
+(\texttt{closed} and \texttt{Jp\_cl} in the source).
+
+\smallskip
+\noindent\textbf{Local eigenvalues.} As in Lemma~\ref{lem:eig}, $h=\beta-2$ or $-3\le h\le-1$. Integrality is proved without
+characteristic polynomials (\texttt{integral}). For $n\ge0$ let
+\[
+ S_n=\sum_h\bigl((h+2)^n(h-\beta+2)\bigr)^2,
+\]
+where $h$ runs through the eigenvalues of $L$ on $\one^\perp$ with multiplicities. This is an integer: it is the sum of the squares of
+all entries of the integer matrix $(L+2I)^n(L-(\beta-2)I)$ minus the integer $\bigl((a+2)^n(a-\beta+2)\bigr)^2$. Since $(h+2)^2\le1$
+unless $h=\beta-2$, the integers $S_n\ge0$ do not increase with $n$. Hence $S_{n+1}=S_n$ for some $n$, and this forces
+$h\in\{\beta-2,-1,-2,-3\}$ for every $h$. The multiplicities are those of~\eqref{eq:mult}, and $2y/(q-2)\le v\le1$ as
+in~\eqref{eq:vrange}. The case $\beta=q/2$ is excluded first: there $v=1$ and $(\beta+1)(m_1-6\beta+12)=12$, which has no
+solution for $\beta=2^{d-1}$, $d\ge3$. From now on $\beta>q/2$, so $1\le y\le q/2-2$.
+
+\smallskip
+\noindent\textbf{One layer, three zones.} Let $2\le i\le d-1$, and let $W=LC_i$ and $Z=LB_i$ as in the proof of
+Proposition~\ref{prop:squares}. A vertex $u\in\Gamma_i(o)$ divides $X$ into the three zones $\mathsf C,\mathsf M,\mathsf F$ of the
+vertices $z$ at distance $i-1$, $i$ and $i+1$ from $u$. For real numbers $\rho,\sigma$ and integers $p,r$,
+\begin{equation}\label{eq:zones}
+ \rho^2\sum_{z\in\mathsf C}(W_{zu}-p)(W_{zu}-p-1)+\sum_{z\in\mathsf F}(Z_{zu}-r)(Z_{zu}-r-1)
+ +\sum_{z\in\mathsf M}(\rho W_{zu}+Z_{zu}-\sigma)^2\ge0 .
+\end{equation}
+The three zones enter separately. We have $Z_{zu}=0$ for $z\in\mathsf C$ and $W_{zu}=0$ for $z\in\mathsf F$, and the shifted square is
+summed over the middle zone $\mathsf M$ only (\texttt{entry\_ineq} and \texttt{sos}). Let $\Phi$ be the average of the left side over all $u\in\Gamma_i(o)$. In the notation of
+Section~\ref{sec:squares},
+\begin{equation}\label{eq:Phi}
+\begin{aligned}
+ \Phi&=\rho^2\bigl(\avg{h^2U}-c\,I_p(\mu)\bigr)+2\rho\,\avg{h^2M}+\avg{h^2G}-R\,I_r(\nu)\\
+ &\quad-2\sigma\bigl(\rho\,c(a-\mu)+R(a-\nu)\bigr)+\sigma^2a_i .
+\end{aligned}
+\end{equation}
+If $\sigma$ is the mean value of $\rho W_{zu}+Z_{zu}$ over the middle zones, then $\Phi$ is the value
+$\mathcal A\rho^2+2\mathcal E\rho+\mathcal B$ of the form in Proposition~\ref{prop:squares}. The multiplicities are affine functions of $v$.
+So $\Phi$ is an affine function of $v$ if $\rho,\sigma,p,r$ do not depend on $v$, and it is enough to show $\Phi<0$ at the two ends of an
+interval that contains $v$. This contradicts~\eqref{eq:zones}.
+
+\smallskip
+\noindent\textbf{The choice for $y\ge2$.} We take $p=2(l-1)$ and $r=a-2(2l-1)-1-e$, as in Section~\ref{sec:squares}, and the other data from
+Table~\ref{tab:slopes}, where the first row takes precedence over the others. In the first row $Q$ is the power of two with
+$8(2y+1)<7Q\le16(2y+1)$; then $Q\ge2y+4$ and $4\le l\le q/8$.
+
+\begin{table}[ht]
+\centering
+\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}lllll@{}}
+\hline
+range & $l$ & $e$ & slope $\rho$ & shift $\sigma$\\
+\hline
+$32(2y+1)<7q$ & $q/Q$ & $0$ & $2(\beta+1-2l)/(2l-1)$ & $\rho\,(2l-\tfrac12)+y$\\
+$4y\le q-1$ & $2$ & $0$ & $\tfrac7{10}(\beta-3)$ & $2\rho+q-4$\\
+$q\le4y$ and $5y\le2q-3$ & $2$ & $1$ & $\tfrac34(\beta-3)$ & $2\rho+q-5$\\
+$5y\ge2q-2$ & $2$ & $2$ & $\tfrac34(\beta-3)$ & $2\rho+q-6$\\
+\hline
+\end{tabular}
+\caption{The layer and the quadratic expression used in the formal proof for $y=q-1-\beta\ge2$. The last three rows apply if
+$32(2y+1)\ge7q$.}
+\label{tab:slopes}
+\end{table}
+
+The slope in the first row is chosen as follows. Let $q=Ql$ with fixed $Q$ and $y$, and let $\sigma-2l\rho$ be fixed. The coefficient of
+$v$ in $\beta\Phi$ is a polynomial of degree at most $4$ in $l$, and the coefficient of $l^4$ in it is $-2(Q-2)(\rho-(Q-2))(\rho+3(Q-2))$. It vanishes for
+$\rho=Q-2$, which is the limit of $2(\beta+1-2l)/(2l-1)$ for $l\to\infty$. So this slope removes the leading contribution of $v$, but not
+all of it: with $w=\beta+1-2l$ and $w'=q-2l$ the coefficient of $v$ in $\beta(2l-1)\Phi$ is
+\[
+ w'w^2+4l(l-1)(2l-1)\,w'w-8l^2(l-1)\,w^2 ,
+\]
+and both ends have to be checked. In the first row these are $v=0$ and $v=1$, in the other rows $v=2y/(q-2)$ and $v=1$.
+
+The resulting polynomials are small. In the first row $\beta(2l-1)\Phi$, written in $Q$, $Q-y$, $l$ and $v$, has $54$ terms, $32$ without
+$v$ and $22$ with $v$. In the other rows $50\beta\Phi$, $8\beta\Phi$ and $8\beta\Phi$, written in $q$, $\beta-3$ and $v$, have $14$ terms each, $10$
+without $v$ and $4$ with $v$, and they are cubic in $q$ and $\beta$. Their negativity at the two ends follows from the inequalities in the first
+column of Table~\ref{tab:slopes} by short polynomial arguments
+(\texttt{reg1\_top} through \texttt{reg22\_bot}); the three cases $(q,y)=(8,2),(16,4),(16,5)$ of the third row are
+evaluated directly.
+
+\smallskip
+\noindent\textbf{The case $y=1$.} Here $\beta=q-2$, and $v=2q-3-m_1$ is an integer. Since $2/(q-2)\le v\le1$, we get $v=1$, and only this value has
+to be considered. For $q=8$ and $q=16$ the data of the second row of Table~\ref{tab:slopes} give $\Phi<0$. For $q\ge32$ the rule of the first row
+would lead to $Q=4$, where $\Phi=0$. Instead we take $Q=8$, that is $l=q/8\ge4$, with $\rho$ and $\sigma$ as in the first row; then
+\[
+ \beta(2l-1)\,\Phi=-32\,l^2(2l^2-6l+1)<0 .
+\]
+
+This covers all $d\ge3$ and all integers $\beta\le2^d-2$. The formal proof needs no separate table for $3\le d\le6$ and none of the $5{,}208$
+Bernstein coefficients.
+
+\subsection{Checking the formal proof}
+
+The files \texttt{lean-toolchain}, \texttt{lakefile.toml} and \texttt{lake-manifest.json} fix the versions of Lean and Mathlib and of all
+dependencies. The command \texttt{lake build} compiles the module with warnings treated as errors and prints the axioms of the main
+theorems. The compiled module has also been replayed with \texttt{leanchecker} and, after export, checked by the independent type
+checker \texttt{nanoda} with exactly the three standard axioms permitted; for the five theorems listed in \texttt{README.md} it checks
+$35{,}831$ declarations. The commands are given in \texttt{README.md}.
+
+\section*{AI-assistance disclosure}
+
+Large language models (Claude Opus, Gemini, and GPT/Codex) were used in proof search, exact-integer verification,
+Lean~4 formalization, and drafting. I directed the research, set the verification standards, reviewed all results, and take
+full responsibility for the content.
+
+\begin{thebibliography}{99}\small
+\setlength{\itemsep}{1pt}
+
+\bibitem{AES} B.~Andr\'asfai, P.~Erd\H{o}s and V.~T.~S\'os, On the connection between chromatic number, maximal clique and
+minimal degree of a graph, \emph{Discrete Math.}\ 8 (1974), 205--218. \url{doi:10.1016/0012-365X(74)90133-2}
+
+\bibitem{BM} I.~N.~Belousov and A.~A.~Makhnev, Distance-regular graphs with intersection arrays $\{42,30,12;1,6,28\}$ and
+$\{60,45,8;1,12,50\}$ do not exist, \emph{Sib.\ Elektron.\ Mat.\ Izv.}\ 15 (2018), 1506--1512.
+\url{doi:10.33048/semi.2018.15.125}
+
+\bibitem{BCN} A.~E.~Brouwer, A.~M.~Cohen and A.~Neumaier, \emph{Distance-Regular Graphs}, Springer, Berlin, 1989. \url{doi:10.1007/978-3-642-74341-2}
+
+\bibitem{BH} A.~E.~Brouwer and W.~H.~Haemers, \emph{Spectra of Graphs}, Springer, New York, 2012. \url{doi:10.1007/978-1-4614-1939-6}
+
+\bibitem{F} J.~B.~Fawcett, Locally triangular graphs and normal quotients of the $n$-cube, \emph{J.\ Algebraic Combin.}\ 44
+(2016), 119--130. \url{doi:10.1007/s10801-015-0659-1}, arXiv:1507.01503.
+
+\bibitem{GK} A.~L.~Gavrilyuk and J.~H.~Koolen, A characterization of the graphs of bilinear $(d\times d)$-forms over
+$\mathbb F_2$, \emph{Combinatorica} 39 (2019), 289--321. \url{doi:10.1007/s00493-017-3573-4}, arXiv:1511.09435.
+
+\bibitem{GV} A.~L.~Gavrilyuk and J.~Vidali, On local spectra of classical distance-regular graphs with $b=2$,
+arXiv:2611.02986v1, 2026.
+
+\bibitem{JV12} A.~Juri\v{s}i\'c and J.~Vidali, Extremal $1$-codes in distance-regular graphs of diameter~$3$, \emph{Des.\
+Codes Cryptogr.}\ 65 (2012), 29--47. \url{doi:10.1007/s10623-012-9651-0}
+
+\bibitem{JV} A.~Juri\v{s}i\'c and J.~Vidali, Restrictions on classical distance-regular graphs, \emph{J.\ Algebraic Combin.}\
+46 (2017), 571--588. \url{doi:10.1007/s10801-017-0765-3}
+
+\bibitem{LK} C.~Lv and J.~H.~Koolen, Bounding the parameter $\beta$ of a distance-regular graph with classical parameters,
+arXiv:2410.22994v2, 2025.
+
+\bibitem{ML} The mathlib Community, The Lean mathematical library, in: \emph{Proc.\ 9th ACM SIGPLAN Int.\ Conf.\ on Certified
+Programs and Proofs (CPP 2020)}, ACM, 2020, 367--381. \url{doi:10.1145/3372885.3373824}
+
+\bibitem{M} K.~Metsch, On a characterization of bilinear forms graphs, \emph{European J.\ Combin.}\ 20 (1999), 293--306.
+\url{doi:10.1006/eujc.1998.0280}
+
+\bibitem{L4} L.~de Moura and S.~Ullrich, The Lean 4 theorem prover and programming language, in: \emph{Automated Deduction --
+CADE 28}, Lecture Notes in Comput.\ Sci.\ 12699, Springer, 2021, 625--635. \url{doi:10.1007/978-3-030-79876-5_37}
+
+\bibitem{S} J.~J.~Seidel, Strongly regular graphs with $(-1,1,0)$ adjacency matrix having eigenvalue $3$, \emph{Linear
+Algebra Appl.}\ 1 (1968), 281--298. \url{doi:10.1016/0024-3795(68)90008-6}
+
+\end{thebibliography}
+
+\end{document}
