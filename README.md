@@ -1,6 +1,6 @@
 # Classification of distance-regular graphs with classical parameters (d, 2, 1, β), β ≤ 2^d − 1, and nonexistence for (d, 3, 2, 3^d − 2)
 
-Version 1.0.0, 2026-12-28.
+Version 1.0.1, 2026-12-30.
 
 **Theorem 1.1.** Let d ≥ 3.
 
@@ -77,7 +77,7 @@ lake env leanchecker DRGClassicalAllBeta.Main        # replays the module in the
 
 The build of the module itself takes about one minute and 6 GB of memory. `lake build` prints `[propext, Classical.choice, Quot.sound]` for each listed theorem.
 
-A check with the independent type checker `nanoda`, which permits exactly the three standard axioms (about 2 GB of memory; the export has about 280 MB):
+A check with the type checker `nanoda`, which permits exactly the three standard axioms (about 2 GB of memory; the export has about 280 MB):
 
 ```
 lake env leanexport DRGClassicalAllBeta.Main -- DRGClassicalAllBeta.no_drg_classical_all_beta DRGClassicalAllBeta.no_drg_classical_int DRGClassicalAllBeta.beta_ge DRGClassicalAllBeta.control_bil33 DRGClassicalAllBeta.control_d2 > export.ndjson
