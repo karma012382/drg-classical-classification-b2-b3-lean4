@@ -51,7 +51,7 @@ theorem no_drg_classical_all_beta {V : Type*} [Finite V] (G : SimpleGraph V) {d 
 | `control_bil33` | Bil₂(3×3), 512 vertices, has classical parameters (3, 2, 1, 2^3 − 1); the bound on β cannot be raised for d = 3 |
 | `control_d2` | K₃,₃,₃ has classical parameters (2, 2, 1, 2^2 − 2); the hypothesis d ≥ 3 cannot be dropped |
 
-The formal proof does not use the 5,208 Bernstein coefficients or the table of small cases of the written proof. It uses one explicit quadratic expression in one distance layer for each remaining β, that is, for 2^(d−1) < β ≤ 2^d − 2 (Section 8 of the manuscript).
+The formal proof uses one explicit quadratic expression in one distance layer for each remaining β, that is, for 2^(d−1) < β ≤ 2^d − 2 (Section 8 of the manuscript).
 
 ## Files
 
